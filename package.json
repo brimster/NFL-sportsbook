@@ -1,0 +1,21 @@
+{
+  "name": "nfl-sportsbook",
+  "version": "1.0.0",
+  "description": "Live NFL scoreboard with sportsbook spreads, auto-refreshing every 45 seconds.",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "nfl",
+    "scores",
+    "odds",
+    "sportsbook",
+    "live"
+  ],
+  "license": "MIT"
+}

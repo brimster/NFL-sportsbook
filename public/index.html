@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NFL Sportsbook — Live Scores &amp; Spreads</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏈</text></svg>">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>🏈 NFL Sportsbook</h1>
+      <p id="date-line">Loading…</p>
+    </div>
+    <div class="refresh">
+      <span id="updated"></span>
+      <span class="countdown">refresh in <b id="countdown">45</b>s</span>
+    </div>
+  </header>
+
+  <main id="games" aria-live="polite">
+    <div class="loading">Loading games…</div>
+  </main>
+
+  <footer>Odds via ESPN / DraftKings. Scores auto-refresh every 45 seconds. For entertainment only.</footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>
