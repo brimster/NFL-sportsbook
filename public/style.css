@@ -320,6 +320,12 @@ footer {
   border-color: transparent;
 }
 .btn.export:hover { filter: brightness(1.08); }
+.btn.danger {
+  background: color-mix(in srgb, var(--live) 18%, transparent);
+  color: #ff8a94;
+  border-color: color-mix(in srgb, var(--live) 40%, transparent);
+}
+.btn.danger:hover { border-color: var(--live); background: color-mix(in srgb, var(--live) 28%, transparent); }
 
 .bets-list {
   background: var(--card);

@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getGames } from './lib/nfl.js';
-import { initStore, listBets, createBet, deleteBet, getBankroll, setBankroll, bankrollSummary } from './lib/bets.js';
+import { initStore, listBets, createBet, deleteBet, purgeAll, getBankroll, setBankroll, bankrollSummary } from './lib/bets.js';
 import { buildXlsx } from './lib/export.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -154,6 +154,12 @@ const server = http.createServer(async (req, res) => {
       const gamesData = await getCachedGames();
       const bet = await createBet(body, gamesData.games);
       sendJson(res, 201, { bet });
+      return;
+    }
+
+    if (url.pathname === '/api/bets' && req.method === 'DELETE') {
+      const result = await purgeAll();
+      sendJson(res, 200, result);
       return;
     }
 

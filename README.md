@@ -79,6 +79,7 @@ Set a custom port with `PORT=8080 npm start`.
 | GET | `/api/bets` | Tracked bets (auto-settled against final scores) |
 | POST | `/api/bets` | Place a bet `{ gameId, sportsbook, type, pick, odds, amount }` |
 | DELETE | `/api/bets/:id` | Remove a bet |
+| DELETE | `/api/bets` | Purge all bets and reset the opening bankroll to $0 |
 | GET | `/api/bankroll` | Bankroll summary (opening, current, settled P/L, in play, available) |
 | POST | `/api/bankroll` | Set the opening bankroll `{ opening }` |
 | GET | `/api/export` | Download the full history as an `.xlsx` workbook |
@@ -101,6 +102,8 @@ data/            Runtime storage (bets.json, bankroll.json + .bak backups) — g
 - The scoreboard reflects ESPN's current week window, so on game days it shows
   today's games plus the surrounding week's completed/upcoming games.
 - Betting is only allowed on scheduled (not-yet-started) games.
+- Use the **🗑 Purge history** button to delete every bet (open and settled)
+  and reset the opening bankroll to zero.
 - Bet and bankroll data live in `data/` on the server. Both open and settled
   bets, plus the bankroll, are persisted on every change (atomic writes with a
   `.bak` backup) and reloaded automatically when the app starts, so nothing is

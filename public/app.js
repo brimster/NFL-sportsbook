@@ -20,6 +20,7 @@ const $brAvailable = document.getElementById('br-available');
 const $brInput = document.getElementById('br-input');
 const $brSet = document.getElementById('br-set');
 const $exportBtn = document.getElementById('export-btn');
+const $purgeBtn = document.getElementById('purge-btn');
 const $overlay = document.getElementById('modal-overlay');
 const $modalBody = document.getElementById('modal-body');
 const $modalClose = document.getElementById('modal-close');
@@ -286,6 +287,23 @@ $exportBtn.addEventListener('click', () => {
   document.body.appendChild(a);
   a.click();
   a.remove();
+});
+
+$purgeBtn.addEventListener('click', async () => {
+  const n = state.bets.length;
+  if (n === 0) return showToast('No history to purge.', 'err');
+  const ok = window.confirm(
+    `Delete all ${n} bet(s) and reset your opening bankroll to $0? This cannot be undone.`
+  );
+  if (!ok) return;
+  try {
+    const res = await fetch('/api/bets', { method: 'DELETE' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    showToast(`Purged ${n} bet(s). History cleared.`);
+    await Promise.all([loadBets(), loadBankroll()]);
+  } catch (err) {
+    showToast('Could not purge history.', 'err');
+  }
 });
 
 /* ---------- data loading ---------- */
