@@ -48,14 +48,23 @@ losses. The opening bankroll is stored in `data/bankroll.json`.
 
 ## Export to Excel
 
-The **⬇ Export Excel** button downloads `nfl-bets-YYYY-MM-DD.xlsx` containing the
-full bet history as a real Excel workbook (generated on the server with zero
-dependencies). Columns:
+The **⬇ Export Excel** button downloads `nfl-bets-YYYY-MM-DD.xlsx`, formatted like
+classic betting ledger (the same layout as a "Fun Money" style spreadsheet). It
+is generated on the server with zero dependencies.
 
-| Bet Date | Game | Sportsbook | Bet Type | Bet | Description | Odds | Bet Size | Purse | Status | Profit / Loss | Settled Date |
+Bet columns:
 
-"Purse" is the running bankroll at the time each bet was placed, so you can see
-the bankroll move through the ledger.
+| Purse | Sport | Bookie | Date | Bet | Risk | Odds | To Win | PL | Result | Gross | Profit |
+
+- **Purse** — running bankroll at the time each bet was placed.
+- **Bet** — the matchup, e.g. `Lions vs Vikings`.
+- **Odds** — the pick with the American odds, e.g. `MIN -3.5 (-107)`.
+- **To Win** — potential profit; **PL**/**Profit** — actual profit/loss once settled.
+- **Result** — `Win` / `Loss` / `Push` / `Open`.
+- **Gross** — total returned (stake + winnings, or the stake on a push).
+
+A summary block to the right reports **Wins, Losses, Push, Win %, Opening
+Bankroll, Current Bankroll, Total Risk, and Net Profit**.
 
 ## Run it
 
