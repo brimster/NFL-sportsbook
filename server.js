@@ -3,7 +3,8 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getGames } from './lib/nfl.js';
-import { listBets, createBet, deleteBet } from './lib/bets.js';
+import { listBets, createBet, deleteBet, getBankroll, setBankroll, bankrollSummary } from './lib/bets.js';
+import { buildXlsx } from './lib/export.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -118,6 +119,36 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    if (url.pathname === '/api/bankroll' && req.method === 'GET') {
+      const gamesData = await getCachedGames();
+      const bets = await listBets(gamesData.games);
+      const { opening } = await getBankroll();
+      sendJson(res, 200, bankrollSummary(bets, opening));
+      return;
+    }
+
+    if (url.pathname === '/api/bankroll' && req.method === 'POST') {
+      const body = await readBody(req);
+      const rec = await setBankroll(body.opening);
+      sendJson(res, 200, rec);
+      return;
+    }
+
+    if (url.pathname === '/api/export' && req.method === 'GET') {
+      const gamesData = await getCachedGames();
+      const bets = await listBets(gamesData.games);
+      const { opening } = await getBankroll();
+      const buf = buildXlsx(bets, opening);
+      const date = new Date().toISOString().slice(0, 10);
+      res.writeHead(200, {
+        'content-type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        'content-disposition': `attachment; filename="nfl-bets-${date}.xlsx"`,
+        'content-length': buf.length,
+      });
+      res.end(buf);
+      return;
+    }
+
     if (url.pathname === '/api/bets' && req.method === 'POST') {
       const body = await readBody(req);
       const gamesData = await getCachedGames();
@@ -135,7 +166,7 @@ const server = http.createServer(async (req, res) => {
 
     await serveStatic(url.pathname, res);
   } catch (err) {
-    const status = /^Game not found|Betting is closed|Invalid |Amount |Odds |No (spread|total)|Pick must|Request body/.test(err.message)
+    const status = /^Game not found|Betting is closed|Invalid |Amount |Odds |No (spread|total)|Pick must|Request body|Bankroll/.test(err.message)
       ? 400
       : 500;
     sendJson(res, status, { error: err.message });

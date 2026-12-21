@@ -24,6 +24,25 @@
   </main>
 
   <section id="tracker">
+    <div class="bankroll-bar">
+      <div class="bankroll-info">
+        <h2>💰 Bankroll</h2>
+        <div class="bankroll-stats">
+          <span>Opening <b id="br-opening">$0.00</b></span>
+          <span>Current <b id="br-current">$0.00</b></span>
+          <span class="pos">Settled P/L <b id="br-pl">+$0.00</b></span>
+          <span>In play <b id="br-inplay">$0.00</b></span>
+          <span>Available <b id="br-available">$0.00</b></span>
+        </div>
+      </div>
+      <div class="bankroll-actions">
+        <label class="br-label">Opening bankroll
+          <input id="br-input" type="number" min="0" step="0.01" placeholder="0.00">
+        </label>
+        <button id="br-set" class="btn">Set</button>
+        <button id="export-btn" class="btn export">⬇ Export Excel</button>
+      </div>
+    </div>
     <div class="tracker-head">
       <h2>🎟️ My Bets</h2>
       <div class="summary" id="summary"></div>

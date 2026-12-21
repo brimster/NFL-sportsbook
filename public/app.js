@@ -12,6 +12,14 @@ const $countdown = document.getElementById('countdown');
 const $dateLine = document.getElementById('date-line');
 const $summary = document.getElementById('summary');
 const $betsList = document.getElementById('bets-list');
+const $brOpening = document.getElementById('br-opening');
+const $brCurrent = document.getElementById('br-current');
+const $brPl = document.getElementById('br-pl');
+const $brInplay = document.getElementById('br-inplay');
+const $brAvailable = document.getElementById('br-available');
+const $brInput = document.getElementById('br-input');
+const $brSet = document.getElementById('br-set');
+const $exportBtn = document.getElementById('export-btn');
 const $overlay = document.getElementById('modal-overlay');
 const $modalBody = document.getElementById('modal-body');
 const $modalClose = document.getElementById('modal-close');
@@ -229,6 +237,57 @@ function renderBets() {
   $betsList.innerHTML = sorted.map(betRow).join('');
 }
 
+/* ---------- bankroll ---------- */
+function renderBankroll(br) {
+  $brOpening.textContent = fmtMoney(br.opening);
+  $brCurrent.textContent = fmtMoney(br.current);
+  $brPl.textContent = fmtSigned(br.settledProfit);
+  $brInplay.textContent = fmtMoney(br.inPlay);
+  $brAvailable.textContent = fmtMoney(br.available);
+  $brInput.value = br.opening || '';
+  const down = Number(br.current) < Number(br.opening);
+  $brCurrent.classList.toggle('neg', down);
+  $brCurrent.classList.toggle('pos', !down);
+}
+
+async function loadBankroll() {
+  try {
+    const res = await fetch('/api/bankroll', { cache: 'no-store' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    renderBankroll(await res.json());
+  } catch (err) {
+    /* non-fatal */
+  }
+}
+
+$brSet.addEventListener('click', async () => {
+  const v = Number($brInput.value);
+  if (!Number.isFinite(v) || v < 0) {
+    return showToast('Enter a valid opening bankroll (0 or more).', 'err');
+  }
+  try {
+    const res = await fetch('/api/bankroll', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ opening: v }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+    showToast('Opening bankroll updated.');
+    await loadBankroll();
+  } catch (err) {
+    showToast(err.message, 'err');
+  }
+});
+
+$exportBtn.addEventListener('click', () => {
+  const a = document.createElement('a');
+  a.href = '/api/export';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+});
+
 /* ---------- data loading ---------- */
 async function loadGames() {
   try {
@@ -257,7 +316,7 @@ async function loadBets() {
 }
 
 async function refreshAll() {
-  await Promise.all([loadGames(), loadBets()]);
+  await Promise.all([loadGames(), loadBets(), loadBankroll()]);
   countdown = REFRESH_MS / 1000;
   $countdown.textContent = countdown;
 }

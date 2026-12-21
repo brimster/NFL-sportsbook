@@ -2,8 +2,8 @@
 
 A lightweight web server that shows today's NFL game scores, team matchups, and
 sportsbook spreads (spread, over/under, moneyline). Scores and live odds
-auto-refresh every **45 seconds**, and you can track your own bets against two
-sportsbooks.
+auto-refresh every **45 seconds**. Track your own bets against two sportsbooks,
+follow your bankroll, and export the full history to Excel.
 
 ## How it works
 
@@ -33,6 +33,30 @@ automatically once their game goes final:
 A win pays per American odds (e.g. `-110` on `$50` → `+$45.45`); a push refunds
 the stake; a loss loses the stake. Open bets can be deleted from the panel.
 
+## Bankroll
+
+The **Bankroll** bar lets you enter an opening bankroll. It then tracks:
+
+- **Opening** — your starting amount (editable).
+- **Current** — opening + net profit/loss of every settled bet.
+- **Settled P/L** — total profit/loss from completed bets.
+- **In play** — stake still at risk on open bets.
+- **Available** — current minus in-play.
+
+As bets settle, the current bankroll updates automatically from their gains or
+losses. The opening bankroll is stored in `data/bankroll.json`.
+
+## Export to Excel
+
+The **⬇ Export Excel** button downloads `nfl-bets-YYYY-MM-DD.xlsx` containing the
+full bet history as a real Excel workbook (generated on the server with zero
+dependencies). Columns:
+
+| Bet Date | Game | Sportsbook | Bet Type | Bet | Description | Odds | Bet Size | Purse | Status | Profit / Loss | Settled Date |
+
+"Purse" is the running bankroll at the time each bet was placed, so you can see
+the bankroll move through the ledger.
+
 ## Run it
 
 Requires **Node.js 18+** (uses the built-in `fetch` — zero npm dependencies).
@@ -55,14 +79,19 @@ Set a custom port with `PORT=8080 npm start`.
 | GET | `/api/bets` | Tracked bets (auto-settled against final scores) |
 | POST | `/api/bets` | Place a bet `{ gameId, sportsbook, type, pick, odds, amount }` |
 | DELETE | `/api/bets/:id` | Remove a bet |
+| GET | `/api/bankroll` | Bankroll summary (opening, current, settled P/L, in play, available) |
+| POST | `/api/bankroll` | Set the opening bankroll `{ opening }` |
+| GET | `/api/export` | Download the full history as an `.xlsx` workbook |
 
 ## Project layout
 
 ```
-server.js        HTTP server (static files + /api/games, /api/bets; 40s cache)
+server.js        HTTP server (static files + API routes; 40s cache)
 lib/nfl.js       ESPN fetch + normalization (scores, status, odds)
-lib/bets.js      Bet storage (data/bets.json) + settlement logic
+lib/bets.js      Bet storage + settlement + bankroll (data/*.json)
+lib/export.js    Dependency-free .xlsx generator
 public/          index.html, app.js, style.css
+data/            Runtime storage (bets.json, bankroll.json) — git-ignored
 ```
 
 ## Notes
@@ -72,3 +101,5 @@ public/          index.html, app.js, style.css
 - The scoreboard reflects ESPN's current week window, so on game days it shows
   today's games plus the surrounding week's completed/upcoming games.
 - Betting is only allowed on scheduled (not-yet-started) games.
+- Bet and bankroll data live in `data/` on the server, so each instance keeps
+  its own history.
