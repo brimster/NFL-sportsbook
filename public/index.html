@@ -23,7 +23,24 @@
     <div class="loading">Loading games…</div>
   </main>
 
-  <footer>Odds via ESPN / DraftKings. Scores auto-refresh every 45 seconds. For entertainment only.</footer>
+  <section id="tracker">
+    <div class="tracker-head">
+      <h2>🎟️ My Bets</h2>
+      <div class="summary" id="summary"></div>
+    </div>
+    <div id="bets-list" class="bets-list"></div>
+  </section>
+
+  <footer>Odds via ESPN / DraftKings. Scores auto-refresh every 45 seconds. Click a scheduled game to place a tracked bet. For entertainment only.</footer>
+
+  <div class="modal-overlay hidden" id="modal-overlay">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button class="modal-close" id="modal-close" aria-label="Close">&times;</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
 
   <script src="/app.js"></script>
 </body>

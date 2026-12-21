@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getGames } from './lib/nfl.js';
+import { listBets, createBet, deleteBet } from './lib/bets.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -43,6 +44,36 @@ function getCachedGames() {
   return cache.inflight;
 }
 
+function sendJson(res, status, payload) {
+  const body = JSON.stringify(payload);
+  res.writeHead(status, {
+    'content-type': 'application/json; charset=utf-8',
+    'cache-control': 'no-store',
+  });
+  res.end(body);
+}
+
+function readBody(req) {
+  return new Promise((resolve, reject) => {
+    let data = '';
+    req.on('data', (chunk) => {
+      data += chunk;
+      if (data.length > 1_000_000) {
+        req.destroy();
+        reject(new Error('Request body too large.'));
+      }
+    });
+    req.on('end', () => {
+      try {
+        resolve(data ? JSON.parse(data) : {});
+      } catch {
+        reject(new Error('Invalid JSON body.'));
+      }
+    });
+    req.on('error', reject);
+  });
+}
+
 async function serveStatic(urlPath, res) {
   let rel = decodeURIComponent(urlPath.split('?')[0]);
   if (rel === '/' || rel === '') rel = '/index.html';
@@ -71,23 +102,43 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   try {
     if (url.pathname === '/api/games') {
-      const data = await getCachedGames();
-      res.writeHead(200, {
-        'content-type': 'application/json; charset=utf-8',
-        'cache-control': 'no-store',
-      });
-      res.end(JSON.stringify(data));
+      sendJson(res, 200, await getCachedGames());
       return;
     }
+
     if (url.pathname === '/api/health') {
-      res.writeHead(200, { 'content-type': 'application/json' });
-      res.end(JSON.stringify({ ok: true, time: new Date().toISOString() }));
+      sendJson(res, 200, { ok: true, time: new Date().toISOString() });
       return;
     }
+
+    if (url.pathname === '/api/bets' && req.method === 'GET') {
+      const gamesData = await getCachedGames();
+      const bets = await listBets(gamesData.games);
+      sendJson(res, 200, { bets });
+      return;
+    }
+
+    if (url.pathname === '/api/bets' && req.method === 'POST') {
+      const body = await readBody(req);
+      const gamesData = await getCachedGames();
+      const bet = await createBet(body, gamesData.games);
+      sendJson(res, 201, { bet });
+      return;
+    }
+
+    const delMatch = url.pathname.match(/^\/api\/bets\/([0-9a-f-]+)$/);
+    if (delMatch && req.method === 'DELETE') {
+      const ok = await deleteBet(delMatch[1]);
+      sendJson(res, ok ? 200 : 404, { ok });
+      return;
+    }
+
     await serveStatic(url.pathname, res);
   } catch (err) {
-    res.writeHead(500, { 'content-type': 'application/json' });
-    res.end(JSON.stringify({ error: err.message }));
+    const status = /^Game not found|Betting is closed|Invalid |Amount |Odds |No (spread|total)|Pick must|Request body/.test(err.message)
+      ? 400
+      : 500;
+    sendJson(res, status, { error: err.message });
   }
 });
 
