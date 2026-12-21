@@ -91,7 +91,7 @@ lib/nfl.js       ESPN fetch + normalization (scores, status, odds)
 lib/bets.js      Bet storage + settlement + bankroll (data/*.json)
 lib/export.js    Dependency-free .xlsx generator
 public/          index.html, app.js, style.css
-data/            Runtime storage (bets.json, bankroll.json) — git-ignored
+data/            Runtime storage (bets.json, bankroll.json + .bak backups) — git-ignored
 ```
 
 ## Notes
@@ -101,5 +101,7 @@ data/            Runtime storage (bets.json, bankroll.json) — git-ignored
 - The scoreboard reflects ESPN's current week window, so on game days it shows
   today's games plus the surrounding week's completed/upcoming games.
 - Betting is only allowed on scheduled (not-yet-started) games.
-- Bet and bankroll data live in `data/` on the server, so each instance keeps
-  its own history.
+- Bet and bankroll data live in `data/` on the server. Both open and settled
+  bets, plus the bankroll, are persisted on every change (atomic writes with a
+  `.bak` backup) and reloaded automatically when the app starts, so nothing is
+  lost when the server is stopped or restarted.

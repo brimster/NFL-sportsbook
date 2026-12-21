@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getGames } from './lib/nfl.js';
-import { listBets, createBet, deleteBet, getBankroll, setBankroll, bankrollSummary } from './lib/bets.js';
+import { initStore, listBets, createBet, deleteBet, getBankroll, setBankroll, bankrollSummary } from './lib/bets.js';
 import { buildXlsx } from './lib/export.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -173,6 +173,17 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, () => {
-  console.log(`NFL Sportsbook running at http://localhost:${PORT}`);
+async function start() {
+  const loaded = await initStore();
+  console.log(
+    `Persistent store loaded: ${loaded.bets} bet(s), opening bankroll $${Number(loaded.opening).toFixed(2)} (data/)`
+  );
+  server.listen(PORT, () => {
+    console.log(`NFL Sportsbook running at http://localhost:${PORT}`);
+  });
+}
+
+start().catch((err) => {
+  console.error('Failed to start:', err.message);
+  process.exit(1);
 });
